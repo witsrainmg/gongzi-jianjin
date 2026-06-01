@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>出纳一键发工资助手</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="app">
+  <!-- 标题栏 -->
+  <header>
+    <h1>💰 出纳一键发工资助手</h1>
+    <span class="version">v1.0</span>
+  </header>
+
+  <div class="main-layout">
+    <!-- 左侧导航 -->
+    <nav id="sidebar">
+      <div class="nav-item active" data-section="upload">
+        <span class="icon">📤</span> 上传文件
+      </div>
+      <div class="nav-item" data-section="overview">
+        <span class="icon">📊</span> 匹配概览
+        <span id="nav-badge" class="badge hidden">0</span>
+      </div>
+      <div class="nav-item" data-section="warnings">
+        <span class="icon">⚠️</span> 预警处理
+        <span id="warn-badge" class="badge hidden">0</span>
+      </div>
+      <div class="nav-item" data-section="preview">
+        <span class="icon">📋</span> 预览表格
+      </div>
+      <div class="nav-item" data-section="export">
+        <span class="icon">📥</span> 导出结果
+      </div>
+    </nav>
+
+    <!-- 右侧内容区 -->
+    <main id="content">
+
+      <!-- 上传区 -->
+      <section id="section-upload" class="section active">
+        <h2>📤 上传文件</h2>
+
+        <!-- 示例文件 + 说明 -->
+        <div class="sample-notice">
+          <div class="notice-header">📌 必看说明</div>
+          <div class="notice-body">
+            <ol>
+              <li><strong>表1</strong>：人事的工资/奖金表（可含多个Sheet），必须有 <em>"姓名"</em> 列和 <em>"实发金额"</em> 列</li>
+              <li><strong>表2</strong>：银行卡发放模板，必须有 <em>"姓名"</em>、<em>"实发金额"</em> 列</li>
+              <li>系统会自动匹配两个表的姓名，将金额填入表2</li>
+              <li>💡 <strong>下载"示例-表1"填入下方"表1.xls"框，"示例-表2"填入"表2.xls"框，即刻体验！</strong></li>
+            </ol>
+          </div>
+          <div class="sample-downloads">
+            <span class="sample-label">📥 下载示例：</span>
+            <a href="#" onclick="downloadSample1();return false" class="sample-link">📄 示例-表1.xlsx</a>
+            <a href="#" onclick="downloadSample2();return false" class="sample-link">📄 示例-表2.xlsx</a>
+          </div>
+        </div>
+
+        <div class="upload-grid">
+          <div class="upload-card" id="upload-table1">
+            <div class="upload-zone" id="drop-zone-1">
+              <div class="upload-icon">📄</div>
+              <p class="upload-title">表1.xls</p>
+              <p class="upload-desc">人事的工资/奖金表（多Sheet金额源）</p>
+              <input type="file" id="file-input-1" accept=".xls,.xlsx" hidden>
+              <button class="btn btn-primary" onclick="document.getElementById('file-input-1').click()">
+                选择文件
+              </button>
+            </div>
+            <div class="upload-status hidden" id="status-1">
+              <span class="status-icon">✅</span>
+              <span class="status-text" id="status-text-1"></span>
+              <button class="btn btn-sm" onclick="clearFile1()">✕</button>
+            </div>
+          </div>
+
+          <div class="upload-card" id="upload-table2">
+            <div class="upload-zone" id="drop-zone-2">
+              <div class="upload-icon">📄</div>
+              <p class="upload-title">表2.xls</p>
+              <p class="upload-desc">银行卡发放模板（69人待填充）</p>
+              <input type="file" id="file-input-2" accept=".xls,.xlsx" hidden>
+              <button class="btn btn-primary" onclick="document.getElementById('file-input-2').click()">
+                选择文件
+              </button>
+            </div>
+            <div class="upload-status hidden" id="status-2">
+              <span class="status-icon">✅</span>
+              <span class="status-text" id="status-text-2"></span>
+              <button class="btn btn-sm" onclick="clearFile2()">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button class="btn btn-large btn-success" id="btn-analyze" disabled>
+            🔍 开始匹配分析
+          </button>
+          <span class="hint" id="hint-analyze">请先上传表1和表2</span>
+        </div>
+      </section>
+
+      <!-- 概览区 -->
+      <section id="section-overview" class="section">
+        <h2>📊 匹配概览</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-t1-people">-</div>
+            <div class="stat-label">表1 提取人数</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-t2-people">-</div>
+            <div class="stat-label">表2 待填充人数</div>
+          </div>
+          <div class="stat-card stat-ok">
+            <div class="stat-value" id="stat-exact">-</div>
+            <div class="stat-label">✅ 精确匹配</div>
+          </div>
+          <div class="stat-card stat-warn">
+            <div class="stat-value" id="stat-fuzzy">-</div>
+            <div class="stat-label">🟡 模糊匹配</div>
+          </div>
+          <div class="stat-card stat-error">
+            <div class="stat-value" id="stat-missing">-</div>
+            <div class="stat-label">🔴 缺金额</div>
+          </div>
+          <div class="stat-card stat-info">
+            <div class="stat-value" id="stat-add">-</div>
+            <div class="stat-label">🔵 自动补加</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 预警区 -->
+      <section id="section-warnings" class="section">
+        <h2>⚠️ 预警处理</h2>
+        <div class="warn-tabs">
+          <button class="warn-tab active" data-tab="fuzzy">🟡 模糊匹配 <span class="tab-count" id="tab-count-fuzzy">0</span></button>
+          <button class="warn-tab" data-tab="missing">🔴 缺金额 <span class="tab-count" id="tab-count-missing">0</span></button>
+          <button class="warn-tab" data-tab="add">🔵 自动补加 <span class="tab-count" id="tab-count-add">0</span></button>
+        </div>
+        <div class="warn-content" id="warn-content">
+          <p class="empty-hint">暂无预警项</p>
+        </div>
+      </section>
+
+      <!-- 预览区 -->
+      <section id="section-preview" class="section">
+        <h2>📋 预览表格</h2>
+        <div class="table-toolbar">
+          <span id="preview-count"></span>
+          <input type="text" id="search-box" placeholder="🔍 搜索姓名..." oninput="filterTable()">
+        </div>
+        <div class="table-wrap">
+          <table id="preview-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>姓名</th>
+                <th>所属部门</th>
+                <th>部门</th>
+                <th>银行卡号</th>
+                <th>实发金额</th>
+                <th>来源</th>
+              </tr>
+            </thead>
+            <tbody id="preview-tbody">
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 导出区 -->
+      <section id="section-export" class="section">
+        <h2>📥 导出结果</h2>
+        <div class="export-card">
+          <p id="export-status-text">请先完成匹配分析</p>
+          <button class="btn btn-large btn-success" id="btn-export" onclick="doExport()">
+            📥 下载 表2_已填充.xlsx
+          </button>
+          <p class="hint">预警仅作提醒，不阻塞导出</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<script src="js/excel-parser.js"></script>
+<script src="js/matcher.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+node_modules/
+package.json
+package-lock.json
+test.js
+*.txt
+.mcp.json
+.claude/
+11111.xls
+222222.xls
+表2_已填充.xlsx
+表1.xls
+表2.xls
+表5.xls
+表6.xls
